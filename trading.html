@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading | WALCORG Inc.</title>
+  <link rel="stylesheet" href="assets/css/style-trading.css">
+</head>
+<!-- ///////////////// Tag de rastreo de Google Analytics (gtag.js) /////////////////  -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PKCJ3K9Q1"></script>
+	<script>
+  		window.dataLayer = window.dataLayer || [];
+  		function gtag(){dataLayer.push(arguments);}
+  		gtag('js', new Date());
+  		gtag('config', 'G-6PKCJ3K9Q1');
+	</script>
+<!-- ///////////////// Tag de rastreo de Google Analytics (gtag.js) /////////////////  -->
+<body>
+
+  <!-- INPUTS (necesarios para el toggle CSS) -->
+  <input type="radio" name="toggle" id="buy" checked>
+  <input type="radio" name="toggle" id="sell">
+
+  <!-- TOGGLE MOBILE -->
+  <div class="toggle-container">
+    <div class="toggle">
+      <label for="buy">COMPRAR</label>
+      <label for="sell">VENDER</label>
+      <span class="slider"></span>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- BUY -->
+    <section class="card buy-card">
+      <h2>BUY</h2>
+
+      <button class="option">WITH CERTIFICATE</button>
+      <button class="option active">WITHOUT CERTIFICATE</button>
+
+      <p>AMOUNT TO PURCHASE IN</p>
+      <div class="row">
+        <button class="small active">CO2SIN</button>
+        <button class="small">MXN/USD</button>
+      </div>
+
+      <label>PURCHASE PRICE:</label>
+      <input type="text">
+
+      <label>AMOUNT TO PURCHASE:</label>
+      <input type="text">
+
+      <p>YOU WILL PAY: $12,000.00</p>
+
+      <button class="main-btn">BUY</button>
+    </section>
+
+    <!-- SALE -->
+    <section class="card sell-card">
+      <h2>SALE</h2>
+
+      <button class="option">WITH CERTIFICATE</button>
+      <button class="option active">WITHOUT CERTIFICATE</button>
+
+      <p>AMOUNT TO SALE IN</p>
+      <div class="row">
+        <button class="small active">CO2SIN</button>
+        <button class="small">MXN/USD</button>
+      </div>
+
+      <label>SALE PRICE:</label>
+      <input type="text">
+
+      <label>AMOUNT TO SALE:</label>
+      <input type="text">
+
+      <p>YOU WILL RECEIVE: $12,000.00</p>
+
+      <button class="main-btn sell">SALE</button>
+    </section>
+
+  </main>
+</body>
+
+
+
+    <!-- FOOTER -->
+  <footer class="footer">
+    <p>
+      © 2026 WALCORG TERRAFORMING CORPORATION. All rights reserved.
+      <span class="footer__links">
+        <a href="#">Privacy</a> | <a href="#">Terms</a>
+      </span>
+    </p>
+  </footer>
+
+
+</html>
+

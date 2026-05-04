@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- ///////////////// Tag de rastreo de Google Analytics (gtag.js) /////////////////  -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PKCJ3K9Q1"></script>
+	<script>
+  		window.dataLayer = window.dataLayer || [];
+  		function gtag(){dataLayer.push(arguments);}
+  		gtag('js', new Date());
+  		gtag('config', 'G-6PKCJ3K9Q1');
+	</script>
+<!-- ///////////////// Tag de rastreo de Google Analytics (gtag.js) /////////////////  -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exchange MVP | WALCORG Inc.</title>
+<!--===========================================================================-->
+<style>
+body {
+    margin: 0;
+    background: #0b0e11;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+.section {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.left, .right {
+    background: #111;
+}
+
+.center {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* LISTAS */
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 4px;
+}
+
+.buy { color: #00c853; }
+.sell { color: #ff5252; }
+
+h3 {
+    text-align: center;
+    margin: 5px 0 10px;
+}
+
+/* CHART */
+canvas {
+    width: 100%;
+    max-width: 700px;
+    border-radius: 8px;
+    background: #111;
+}
+
+#chart {
+    height: 300px;
+}
+
+#depthChart {
+    height: 200px;
+    margin-top: 10px;
+}
+
+/* EJES */
+.y-label {
+    position: absolute;
+    left: -35px;
+    top: 50%;
+    transform: rotate(-90deg) translateX(-50%);
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.x-label {
+    text-align: center;
+    margin-top: 5px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+/* WRAPPER */
+.chart-wrapper {
+    position: relative;
+}
+
+/* HIGHLIGHT */
+.highlight {
+    animation: flashFade 1.5s ease-out forwards;
+}
+
+
+
+  /* FOOTER */
+.footer {
+  margin-top: 40px;
+  padding: 20px;
+  text-align: center;
+  background: #0a0a0a;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+}
+
+.footer p {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer__links a {
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.footer__links a:hover {
+  color: #00c853; /* verde tipo tech */
+}
+
+
+
+
+@keyframes flashFade {
+    0% { background: rgba(255,255,255,0.25); }
+    100% { background: transparent; }
+}
+
+.buy.highlight {
+    background: rgba(0, 200, 83, 0.25);
+}
+
+.sell.highlight {
+    background: rgba(255, 82, 82, 0.25);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .center {
+        order: -1;
+        height: auto;
+    }
+}
+</style>
+<!--===========================================================================-->
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- BUY -->
+    <div class="section left">
+        <h3>BUY</h3>
+        <div id="buyList" class="list"></div>
+    </div>
+
+    <!-- CENTRO -->
+    <div class="section center">
+                 <section>
+            <img src="assets/img/caution.gif" alt="Caution" style="width: 200px; vertical-align: middle; margin-right: 5px;">
+            
+         </section>
+                <h3>HISTORIC</h3>
+        <div class="chart-wrapper">
+            <div class="y-label">Precio (USD)</div>
+            <canvas id="chart"></canvas>
+        </div>
+        <div class="x-label">Tiempo (segundos)</div>
+
+        <!-- DEPTH CHART -->
+                 <h3>DEEP CHART</h3>
+        <canvas id="depthChart"></canvas>
+    </div>
+
+    <!-- SALES -->
+    <div class="section right">
+        <h3>SALES</h3>
+        <div id="sellList" class="list"></div>
+    </div>
+
+</div>
+
+<script>
+const buyList = document.getElementById("buyList");
+const sellList = document.getElementById("sellList");
+
+const canvas = document.getElementById("chart");
+const ctx = canvas.getContext("2d");
+
+const depthCanvas = document.getElementById("depthChart");
+const dctx = depthCanvas.getContext("2d");
+
+canvas.width = 700;
+canvas.height = 300;
+
+depthCanvas.width = 700;
+depthCanvas.height = 200;
+
+let prices = [];
+let currentPrice = 95;
+let time = 0;
+
+/* ===== MERCADO SIMULADO ===== */
+function marketMove() {
+    let base = 95;
+    let wave = Math.sin(time / 3) * 2;
+    let noise = (Math.random() - 0.5) * 2;
+
+    let spike = 0;
+    if (Math.random() < 0.15) {
+        spike = (Math.random() - 0.5) * 6;
+    }
+
+    currentPrice = base + wave + noise + spike;
+    currentPrice = Math.max(90, Math.min(100, currentPrice));
+
+    prices.push(currentPrice);
+    time++;
+
+    if (prices.length > 100) prices.shift();
+}
+
+/* ===== LISTAS ===== */
+function addRow(container, type, price) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString();
+    const amount = (Math.random() * 5).toFixed(2);
+
+    const row = document.createElement("div");
+    row.className = "row " + type;
+
+    row.innerHTML = `
+        <span>${timeStr}</span>
+        <span>${price.toFixed(2)}</span>
+        <span>${amount}</span>
+    `;
+
+    container.prepend(row);
+
+    if (Math.random() < 0.3) {
+        row.classList.add("highlight");
+        setTimeout(() => row.classList.remove("highlight"), 1500);
+    }
+
+    if (container.children.length > 30) {
+        container.removeChild(container.lastChild);
+    }
+}
+
+/* ===== GRAFICO PRECIO ===== */
+function drawChart() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let max = 100, min = 90;
+    let range = max - min;
+
+    ctx.strokeStyle = "#222";
+
+    for (let i = 0; i <= 5; i++) {
+        let y = (i / 5) * canvas.height;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+    }
+
+    for (let i = 0; i <= 6; i++) {
+        let x = (i / 6) * canvas.width;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.strokeStyle = "#00c853";
+    ctx.lineWidth = 2;
+
+    prices.forEach((p, i) => {
+        let x = (i / (prices.length - 1)) * canvas.width;
+        let y = canvas.height - ((p - min) / range) * canvas.height;
+
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+
+    ctx.stroke();
+}
+
+/* ===== DEPTH CHART ===== */
+function generateDepthData() {
+    let bids = [], asks = [];
+
+    for (let i = 0; i < 20; i++) {
+        bids.push({ price: currentPrice - Math.random()*5, amount: Math.random()*5 });
+        asks.push({ price: currentPrice + Math.random()*5, amount: Math.random()*5 });
+    }
+
+    bids.sort((a,b)=>b.price-a.price);
+    asks.sort((a,b)=>a.price-b.price);
+
+    let total = 0;
+    bids = bids.map(o => (total+=o.amount, {...o,total}));
+
+    total = 0;
+    asks = asks.map(o => (total+=o.amount, {...o,total}));
+
+    return {bids, asks};
+}
+
+function drawDepthChart() {
+    dctx.clearRect(0, 0, depthCanvas.width, depthCanvas.height);
+
+    let {bids, asks} = generateDepthData();
+    let maxVol = Math.max(...[...bids, ...asks].map(o=>o.total));
+
+    let minP = Math.min(...bids.map(o=>o.price));
+    let maxP = Math.max(...asks.map(o=>o.price));
+
+    const scaleX = p => ((p-minP)/(maxP-minP))*depthCanvas.width;
+    const scaleY = v => depthCanvas.height - (v/maxVol)*depthCanvas.height;
+
+    // bids
+    dctx.beginPath();
+    dctx.moveTo(scaleX(bids[0].price), depthCanvas.height);
+    bids.forEach(o=>dctx.lineTo(scaleX(o.price), scaleY(o.total)));
+    dctx.lineTo(scaleX(bids.at(-1).price), depthCanvas.height);
+    dctx.fillStyle="rgba(0,200,83,0.4)";
+    dctx.fill();
+
+    // asks
+    dctx.beginPath();
+    dctx.moveTo(scaleX(asks[0].price), depthCanvas.height);
+    asks.forEach(o=>dctx.lineTo(scaleX(o.price), scaleY(o.total)));
+    dctx.lineTo(scaleX(asks.at(-1).price), depthCanvas.height);
+    dctx.fillStyle="rgba(255,82,82,0.4)";
+    dctx.fill();
+}
+
+/* ===== LOOP ===== */
+function update() {
+    marketMove();
+
+    let buyPrice = currentPrice * (1 - Math.random()*0.005);
+    let sellPrice = currentPrice * (1 + Math.random()*0.005);
+
+    addRow(buyList, "buy", buyPrice);
+    addRow(sellList, "sell", sellPrice);
+
+    drawChart();
+    drawDepthChart();
+}
+
+setInterval(update, 250);
+</script>
+
+    <!-- FOOTER -->
+  <footer class="footer">
+    <p>
+      © 2026 WALCORG TERRAFORMING CORPORATION. All rights reserved.
+      <span class="footer__links">
+        <a href="#">Privacy</a> | <a href="#">Terms</a>
+      </span>
+    </p>
+  </footer>
+
+
+</body>
+</html>

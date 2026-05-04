@@ -1,0 +1,56 @@
+body {
+  margin: 0;
+  background: #0b0e11;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+/* Layout principal */
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+/* Chart */
+.chart {
+  flex: 3;
+  padding: 20px;
+}
+
+/* Order book */
+.orderbook {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #111;
+  padding: 10px;
+}
+
+/* Secciones */
+.section {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Filas */
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+  font-size: 12px;
+}
+
+/* Colores */
+.buy {
+  color: #00c853;
+}
+
+.sell {
+  color: #ff5252;
+}
+
+/* Títulos */
+h3 {
+  text-align: center;
+  margin: 5px 0;
+}

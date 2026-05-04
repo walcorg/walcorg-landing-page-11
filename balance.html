@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wallet UI</title>
+  <link rel="stylesheet" href="assets/css/style-balance-ring.css">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div 
+      id="donutChart"
+      data-seccion-a="5"
+      data-seccion-b="20"
+      data-seccion-c="50"
+      data-seccion-d="25">
+
+      <div class="center-text">
+        <h2>$1</h2>
+        <p>Total Combinado en Pesos*</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center">
+    <h1>999.9999999999</h1>
+    <p class="asset">Bitcoin (BTC)</p>
+
+    <div class="actions">
+      <button>Fondear</button>
+      <button>Retirar</button>
+      <button>Convertir</button>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+
+    <div class="bar-item">
+      <div class="bar seccion-A"></div>
+      <span>9.999999 CODOSIN WITH CERTIFICATE</span>
+    </div>
+
+    <div class="bar-item">
+      <div class="bar seccion-B"></div>
+      <span>9.999999 CODOSIN WITHOUT CERTIFICATE</span>
+    </div>
+
+    <div class="bar-item">
+      <div class="bar seccion-C"></div>
+      <span>9.999999 FIDUCIARY(USD)</span>
+    </div>
+
+    <div class="bar-item">
+      <div class="bar seccion-D"></div>
+      <span>9.999999 AWAITING CREATION</span>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="assets/js/ring-app.js"></script>
+</body>
+</html>

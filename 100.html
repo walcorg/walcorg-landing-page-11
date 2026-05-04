@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ///////////////// Tag de rastreo de Google Analytics (gtag.js) /////////////////  -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PKCJ3K9Q1"></script>
+	<script>
+  		window.dataLayer = window.dataLayer || [];
+  		function gtag(){dataLayer.push(arguments);}
+  		gtag('js', new Date());
+  		gtag('config', 'G-6PKCJ3K9Q1');
+	</script>
+<!-- ///////////////// Tag de rastreo de Google Analytics (gtag.js) /////////////////  -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>First 100 | WALCORG Inc.</title>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background-image:url("assets/img/cell-03.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color:white;
+  font-family:Arial, sans-serif;
+  text-align:center;
+}
+
+/* HEADER */
+.header {
+  color: white;
+  padding:40px 20px;
+}
+
+.header h1 {
+  font-size:28px;
+  margin-bottom:10px;
+}
+
+.header p {
+  color:gray;
+  font-size:14px;
+  margin-bottom:20px;
+}
+
+/* BUTTON */
+.btn {
+    color:white;
+  padding:12px 24px;
+  border:1px solid white;
+  background:transparent;
+
+  cursor:pointer;
+  transition:.3s;
+}
+
+.btn:hover {
+  background:white;
+  color:black;
+}
+
+/* GRID */
+.grid {
+  display:grid;
+  grid-template-columns:repeat(10, 1fr);
+  gap:5px;
+  padding:20px;
+}
+
+.cell {
+  width:100%;
+  aspect-ratio:1/1;
+  backdrop-filter: blur(12px);
+  border:1px solid #ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
+}
+
+/* LABEL SPOT */
+.cell span {
+  position:absolute;
+  font-size:10px;
+  color:white; /* 👈 sutil */
+  letter-spacing:1px;
+}
+
+/* IMAGE */
+.cell img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* MODAL */
+.modal {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.9);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+
+.modal-content {
+  background:#111;
+  padding:20px;
+  border-radius:10px;
+  width:300px;
+}
+
+.modal input {
+  width:100%;
+  margin:10px 0;
+  padding:8px;
+  background:black;
+  border:1px solid #333;
+  color:white;
+}
+
+
+/* FOOTER */
+.footer {
+  margin-top: 40px;
+  padding: 20px;
+  text-align: center;
+  background: #0a0a0a;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+}
+
+.footer p {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer__links a {
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.footer__links a:hover {
+  color: #00c853; /* verde tipo tech */
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .grid {
+    grid-template-columns:repeat(5,1fr);
+  }
+}
+
+@media(max-width:500px){
+  .grid {
+    grid-template-columns:repeat(3,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>OUR FIRST 100 NFT's HOLDERS, THANK YOU¡</h1>
+  <p>This grid honors the first 100 wallets owners that supported the WALCORG NFT launch "Bioentropy Genesis Collection"</p>
+  <button class="btn" onclick="connectWallet()">I have one, add my name😎</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h3>Claim your spot</h3>
+    <input type="text" id="name" placeholder="Name or brand">
+    <input type="file" id="image">
+    <button class="btn" onclick="saveData()">Save</button>
+  </div>
+</div>
+
+<script>
+// ============================
+// CONFIG
+// ============================
+const CONTRACT_ADDRESS = "YOUR_CONTRACT_ADDRESS";
+const ABI = [
+  "function balanceOf(address owner) view returns (uint256)"
+];
+
+// ============================
+// GRID INIT
+// ============================
+const grid = document.getElementById("grid");
+let data = JSON.parse(localStorage.getItem("walcorgGrid")) || [];
+
+for(let i=0;i<100;i++){
+  const cell = document.createElement("div");
+  cell.className="cell";
+
+  if(data[i]){
+    cell.innerHTML = `<img src="${data[i].img}" />`;
+  } else {
+    cell.innerHTML = `<span>SPOT #${i+1}</span>`;
+  }
+
+  grid.appendChild(cell);
+}
+
+// ============================
+// WALLET CONNECT + VERIFY
+// ============================
+async function connectWallet(){
+  if(!window.ethereum){
+    alert("Install MetaMask");
+    return;
+  }
+
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  await provider.send("eth_requestAccounts", []);
+  const signer = await provider.getSigner();
+  const address = await signer.getAddress();
+
+  const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+  const balance = await contract.balanceOf(address);
+
+  if(balance > 0){
+    openModal();
+  } else {
+    alert("You don't own this NFT");
+  }
+}
+
+// ============================
+// MODAL
+// ============================
+function openModal(){
+  document.getElementById("modal").style.display="flex";
+}
+
+// ============================
+// SAVE DATA
+// ============================
+function saveData(){
+  const name = document.getElementById("name").value;
+  const file = document.getElementById("image").files[0];
+
+  if(!file) return alert("Upload image");
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+
+    let index = data.length;
+
+    if(index >= 100){
+      alert("Grid full");
+      return;
+    }
+
+    data[index] = {
+      name:name,
+      img:e.target.result
+    };
+
+    localStorage.setItem("walcorgGrid", JSON.stringify(data));
+    location.reload();
+  };
+
+  reader.readAsDataURL(file);
+}
+</script>
+
+    <!-- FOOTER -->
+  <footer class="footer">
+    <p>
+      © 2026 WALCORG TERRAFORMING CORPORATION. All rights reserved.
+      <span class="footer__links">
+        <a href="#">Privacy</a> | <a href="#">Terms</a>
+      </span>
+    </p>
+  </footer>
+
+</body>
+</html>
